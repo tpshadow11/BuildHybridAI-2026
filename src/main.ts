@@ -12,6 +12,17 @@ const deepBtn = $<HTMLButtonElement>('deep');
 const summaryEl = $<HTMLTextAreaElement>('summary');
 const contextEl = $<HTMLInputElement>('context');
 const reviewText = $<HTMLTextAreaElement>('reviewText');
+const expectedEl = $<HTMLInputElement>('expected');
+const actualEl = $<HTMLInputElement>('actual');
+
+/** Evidence = the user's goal (if given) plus the locally selected log lines. */
+function evidence(): string {
+  if (!current) return '';
+  const exp = expectedEl.value.trim();
+  const act = actualEl.value.trim();
+  const goal = exp || act ? `USER EXPECTED: ${exp || '(not given)'}\nWHAT HAPPENED INSTEAD: ${act || '(not given)'}\n\n` : '';
+  return goal + current.excerpt;
+}
 
 let current: LogDigest | null = null;
 let nanoReady = false;
@@ -148,7 +159,7 @@ triageBtn.addEventListener('click', async () => {
   if (!current) return;
   renderFindings();
   $('reviewCard').hidden = true;
-  if (nanoReady) return runTriage('device', current.excerpt);
+  if (nanoReady) return runTriage('device', evidence());
   if (strictEl.checked) {
     $('triageCard').hidden = false;
     $('deepCard').hidden = true;
@@ -158,7 +169,7 @@ triageBtn.addEventListener('click', async () => {
     return;
   }
   // No on-device model: show the exact text and wait for the user's approval.
-  reviewText.value = current.excerpt;
+  reviewText.value = evidence();
   $('reviewCard').hidden = false;
   $('reviewCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });

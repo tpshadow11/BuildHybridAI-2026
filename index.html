@@ -29,6 +29,10 @@
           </div>
         </div>
         <textarea id="log" rows="12" spellcheck="false" placeholder="Paste any error message, crash log, build output or terminal output. It stays in your browser."></textarea>
+        <div class="row two">
+          <input id="expected" type="text" placeholder="Optional: what did you expect? e.g. 'order is placed'" />
+          <input id="actual" type="text" placeholder="Optional: what happened instead? e.g. 'checkout shows error 500'" />
+        </div>
         <div id="stats" class="stats"></div>
         <div class="row between">
           <label class="toggle"><input id="strict" type="checkbox" /> Strict private mode (on-device only, never cloud)</label>

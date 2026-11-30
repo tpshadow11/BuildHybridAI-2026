@@ -39,7 +39,10 @@ Pick a sample from **Try a sample…**:
 - **Robot (AUV) field-test failure**: the IMU drops off USB, the estimator goes blind, the heading controller winds up, and the safety monitor kills the thrusters.
 - **Robot mission: 183 noisy lines**: 180 harmless display warnings, then the real failure at the very end (missing route file on line 182, mission cancelled on line 183).
 - **Robot: stale camera frame, safe stop**: the first clue is a warning (a frame 1,800 ms old), the first error is the planner losing its pose, and the vehicle stops safely.
+- **Full-stack: checkout returns 500**: browser and API lines pasted together, linked by request ID `r17`.
 - Python crash, website build error, phone app crash.
+
+Optional **What did you expect? / What happened instead?** fields are added to the evidence (and shown in the review step), so LogLens can explain wrong results, not just crashes.
 
 ## Run it locally
 

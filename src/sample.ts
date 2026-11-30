@@ -112,10 +112,21 @@ const CAMERA_LOG = `[camera_driver-1] [INFO] [1733001200.000] [camera_driver]: S
 [controller-4] [WARN] [1733001202.410] [controller]: Planner timeout, commanding safe stop
 [controller-4] [INFO] [1733001202.900] [controller]: Vehicle stopped safely, holding position`;
 
+// Full-stack: two sources pasted together, linked by request ID r17.
+const FULLSTACK_LOG = `browser | 12:04:31.102 [info] POST /api/orders started (request r17)
+api     | 12:04:31.110 INFO  [r17] POST /orders user=u_482 items=3
+api     | 12:04:31.115 INFO  [r17] Acquiring DB connection (pool: 20/20 in use, 14 waiting)
+db      | 12:04:33.900 WARN  autovacuum running on table "events" longer than 2s
+api     | 12:04:36.116 ERROR [r17] TimeoutError: could not acquire DB connection within 5000 ms
+api     | 12:04:36.117 ERROR [r17] Returning 500 Internal Server Error
+browser | 12:04:36.140 [error] POST /api/orders failed: 500 (request r17)
+browser | 12:04:36.141 [error] Uncaught (in promise) Error: Checkout failed. Please try again.`;
+
 export const SAMPLES: { id: string; label: string; log: string }[] = [
   { id: 'robot', label: 'Robot (AUV) field-test failure', log: AUV_LOG },
   { id: 'noisy', label: 'Robot mission: 183 noisy lines', log: NOISY_LOG },
   { id: 'camera', label: 'Robot: stale camera frame, safe stop', log: CAMERA_LOG },
+  { id: 'fullstack', label: 'Full-stack: checkout returns 500', log: FULLSTACK_LOG },
   { id: 'python', label: 'Python crash', log: PYTHON_LOG },
   { id: 'web', label: 'Website build error', log: WEB_BUILD_LOG },
   { id: 'android', label: 'Phone app crash', log: ANDROID_LOG },

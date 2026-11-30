@@ -48,6 +48,10 @@ Rules:
 - Use the log's own words for the outcome. Do not say "crash" if the log shows a controlled stop,
   cancellation, abort, safe stop or surfacing. Say what the system actually did.
 - Only state what the lines show. Say what is uncertain. Cite line numbers for every claim.
+- If USER EXPECTED / WHAT HAPPENED INSTEAD are given, explain the gap between them. The program may
+  have finished with no errors but produced the wrong result; then point to the lines that explain it.
+- If the log mixes sources (e.g. "browser |" and "api |" prefixes), keep them apart and link events only
+  through a shared ID (request ID, job ID, frame ID). Call timestamp-only links tentative.
 Reply in this exact format, plain text, at most 160 words:
 
 SUMMARY: one sentence on what happened and how the run ended.

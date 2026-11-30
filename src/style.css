@@ -54,3 +54,5 @@ select { font: inherit; font-size: 14px; border-radius: 10px; padding: 9px 12px;
 .notice { background: color-mix(in srgb, var(--mid) 16%, transparent); border: 1px solid var(--mid); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
 .findings .rep { margin-left: 8px; color: var(--muted); font-family: inherit; white-space: nowrap; }
 h2 .hint { font-weight: 400; }
+.row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 640px) { .row.two { grid-template-columns: 1fr; } }
