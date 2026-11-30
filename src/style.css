@@ -49,3 +49,4 @@ button:disabled { opacity: .55; cursor: default; }
 .findings li.flash { background: color-mix(in srgb, var(--accent) 25%, transparent); }
 footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 16px 24px; }
 [hidden] { display: none !important; }
+select { font: inherit; font-size: 14px; border-radius: 10px; padding: 9px 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }

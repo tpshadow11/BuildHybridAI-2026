@@ -1,6 +1,6 @@
 # Devpost description draft: LogLens
 
-**Tagline:** Private, offline AI that reads your robot logs.
+**Tagline:** Private, offline AI that reads your error logs.
 
 ## Inspiration
 When a robot fails during a pool test or competition run, you get thousands of lines of ROS logs, often with no Wi-Fi, and often with code you're not allowed to paste into a public chatbot. Finding the first real failure under time pressure is slow and stressful.
@@ -31,7 +31,7 @@ A Chrome extension that triages logs right inside CI pages and web terminals, pl
 
 ## Testing instructions for judges
 1. Open _URL_ in desktop Chrome.
-2. Click **Load sample AUV log**, then **Analyze on-device**.
+2. Pick any sample from **Try a sample…**, then click **Analyze on-device**.
 3. Click **Ask cloud Gemini** for the deep dive.
 4. Optional: enable `chrome://flags` > "Gemma 4 for Built-in AI" and relaunch to see triage run on-device. Without it, triage falls back to the cloud automatically.
 

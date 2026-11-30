@@ -21,6 +21,9 @@ export interface LogDigest {
 const PATTERNS: [Level, RegExp][] = [
   ['FATAL', /\b(FATAL|CRITICAL|panic|Segmentation fault|core dumped|Aborted|terminate called)\b/i],
   ['ERROR', /\b(ERROR|ERR|Exception|Traceback|failed|failure|error:|undefined reference|No such file|timed? ?out|has died|exit code [1-9]|disconnect(ed)?)\b/i],
+  // Android logcat style: "11-29 18:21:03.702  8123  8140 E Tag: ..."
+  ['ERROR', /^\d\d-\d\d \S+\s+\d+\s+\d+ E /],
+  ['WARN', /^\d\d-\d\d \S+\s+\d+\s+\d+ W /],
   ['WARN', /\b(WARN|WARNING|deprecated|retrying|dropped|lost|stale)\b/i],
 ];
 

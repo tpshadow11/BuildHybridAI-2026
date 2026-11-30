@@ -13,7 +13,7 @@
         <span class="logo" aria-hidden="true">◎</span>
         <div>
           <h1>LogLens</h1>
-          <p class="tagline">Private, offline AI that reads your robot logs.</p>
+          <p class="tagline">Private, offline AI that reads your error logs.</p>
         </div>
       </div>
       <span id="nano" class="pill">Checking Gemini Nano…</span>
@@ -24,11 +24,11 @@
         <div class="row between">
           <h2>1. Paste a log</h2>
           <div class="row">
-            <button id="sample" class="ghost">Load sample AUV log</button>
+            <select id="sample" class="ghost" aria-label="Try a sample log"><option value="">Try a sample…</option></select>
             <label class="ghost button">Open file<input id="file" type="file" accept=".log,.txt,.out,text/*" hidden /></label>
           </div>
         </div>
-        <textarea id="log" rows="12" spellcheck="false" placeholder="Paste a ROS 2 launch log, build output, stack trace, or dmesg output. It stays in your browser."></textarea>
+        <textarea id="log" rows="12" spellcheck="false" placeholder="Paste any error message, crash log, build output or terminal output. It stays in your browser."></textarea>
         <div id="stats" class="stats"></div>
         <div class="row between">
           <label class="toggle"><input id="strict" type="checkbox" /> Strict private mode (on-device only, never cloud)</label>
@@ -51,7 +51,7 @@
         </div>
         <p class="hint">Only the text below goes to the cloud, never your raw log. Edit it to remove anything sensitive.</p>
         <textarea id="summary" rows="6"></textarea>
-        <input id="context" type="text" placeholder="Optional context, e.g. 'BlueROV2, ROS 2 Humble, IMU on USB hub'" />
+        <input id="context" type="text" placeholder="Optional context, e.g. 'Python 3.12 on Mac, running in VS Code'" />
         <div class="row end"><button id="deep" class="primary">Ask cloud Gemini</button></div>
         <div id="deepOut" class="answer"></div>
       </section>

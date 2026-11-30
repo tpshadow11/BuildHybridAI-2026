@@ -1,5 +1,5 @@
-// A realistic sample log so judges can try LogLens without their own robot.
-export const SAMPLE_LOG = `[INFO] [1732840012.101] [launch]: All log files can be found below /home/robot/.ros/log/2026-11-28-22-06-52
+// Sample logs so anyone can try LogLens in one click, no robot needed.
+const AUV_LOG = `[INFO] [1732840012.101] [launch]: All log files can be found below /home/robot/.ros/log/2026-11-28-22-06-52
 [INFO] [1732840012.204] [launch]: Default logging verbosity is set to INFO
 [INFO] [1732840012.511] [imu_driver-1]: process started with pid [4121]
 [INFO] [1732840012.513] [dvl_driver-2]: process started with pid [4122]
@@ -33,3 +33,70 @@ export const SAMPLE_LOG = `[INFO] [1732840012.101] [launch]: All log files can b
 [INFO] [1732840034.900] [imu_driver-1]: process has died [pid 4121, exit code 1]
 [dmesg] [1732840031.871] usb 1-1.3: USB disconnect, device number 7
 [dmesg] [1732840031.872] cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0`;
+
+
+const PYTHON_LOG = `$ python train.py --epochs 20 --data ./data/images
+2026-11-29 18:02:11 INFO  Loading dataset from ./data/images
+2026-11-29 18:02:14 INFO  Found 12,480 images in 10 classes
+2026-11-29 18:02:15 WARNING  CUDA not available, falling back to CPU (training will be slow)
+2026-11-29 18:02:15 INFO  Building model resnet18 (pretrained=True)
+2026-11-29 18:02:21 INFO  Epoch 1/20 started
+2026-11-29 18:09:47 INFO  Epoch 1/20 loss=1.842 acc=0.41
+2026-11-29 18:09:48 INFO  Saving checkpoint to ./checkpoints/epoch_1.pt
+Traceback (most recent call last):
+  File "/home/sam/project/train.py", line 142, in <module>
+    main()
+  File "/home/sam/project/train.py", line 131, in main
+    save_checkpoint(model, optimizer, epoch, args.ckpt_dir)
+  File "/home/sam/project/utils.py", line 58, in save_checkpoint
+    torch.save(state, os.path.join(ckpt_dir, f"epoch_{epoch}.pt"))
+  File "/usr/lib/python3.12/site-packages/torch/serialization.py", line 651, in save
+    with _open_zipfile_writer(f) as opened_zipfile:
+FileNotFoundError: [Errno 2] No such file or directory: './checkpoints/epoch_1.pt'
+2026-11-29 18:09:48 ERROR  Training failed after 1 epoch (7m 33s)`;
+
+const WEB_BUILD_LOG = `> my-portfolio@1.0.0 build
+> next build
+
+   Next.js 16.2.1
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+warning: React Hook useEffect has a missing dependency: 'fetchPosts'. (react-hooks/exhaustive-deps)  ./app/blog/page.tsx:22:6
+Failed to compile.
+
+./app/contact/page.tsx:41:17
+Type error: Property 'emial' does not exist on type 'FormData'. Did you mean 'email'?
+
+  39 |   const onSubmit = async (data: FormData) => {
+  40 |     await sendMessage({
+> 41 |       from: data.emial,
+     |                  ^
+  42 |       body: data.message,
+  43 |     });
+
+Next.js build worker exited with code: 1 and signal: null
+npm ERR! code ELIFECYCLE
+npm ERR! errno 1
+npm ERR! my-portfolio@1.0.0 build: \`next build\`
+npm ERR! Exit status 1`;
+
+const ANDROID_LOG = `11-29 18:21:03.114  8123  8123 I ActivityManager: Start proc 8123:com.example.habits/u0a231 for activity
+11-29 18:21:03.402  8123  8123 D HabitsApp: onCreate MainActivity
+11-29 18:21:03.655  8123  8140 I Room    : Opening database habits.db (version 3)
+11-29 18:21:03.701  8123  8140 W Room    : Database version changed from 2 to 3 but no migration was provided
+11-29 18:21:03.702  8123  8140 E AndroidRuntime: FATAL EXCEPTION: arch_disk_io_0
+11-29 18:21:03.702  8123  8140 E AndroidRuntime: Process: com.example.habits, PID: 8123
+11-29 18:21:03.702  8123  8140 E AndroidRuntime: java.lang.IllegalStateException: A migration from 2 to 3 was required but not found. Please provide the necessary Migration path via RoomDatabase.Builder.addMigration(...) or allow for destructive migrations via fallbackToDestructiveMigration().
+11-29 18:21:03.702  8123  8140 E AndroidRuntime: 	at androidx.room.RoomOpenHelper.onUpgrade(RoomOpenHelper.kt:117)
+11-29 18:21:03.702  8123  8140 E AndroidRuntime: 	at com.example.habits.data.HabitRepository.loadAll(HabitRepository.kt:34)
+11-29 18:21:03.702  8123  8140 E AndroidRuntime: 	at com.example.habits.ui.MainViewModel$load$1.invokeSuspend(MainViewModel.kt:27)
+11-29 18:21:03.731  1502  1690 W ActivityTaskManager:   Force finishing activity com.example.habits/.MainActivity
+11-29 18:21:03.890  1502  1525 I ActivityManager: Process com.example.habits (pid 8123) has died: fg  TOP`;
+
+export const SAMPLES: { id: string; label: string; log: string }[] = [
+  { id: 'python', label: 'Python crash', log: PYTHON_LOG },
+  { id: 'web', label: 'Website build error', log: WEB_BUILD_LOG },
+  { id: 'android', label: 'Phone app crash', log: ANDROID_LOG },
+  { id: 'robot', label: 'Robot (AUV) failure', log: AUV_LOG },
+];

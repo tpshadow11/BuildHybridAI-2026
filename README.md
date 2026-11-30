@@ -1,6 +1,6 @@
 # LogLens
 
-**Private, offline AI that reads your robot logs.**
+**Private, offline AI that reads your error logs.**
 
 Built for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/) with **Firebase AI Logic hybrid inference**: Gemini Nano runs on your device in Chrome, and Gemini in the cloud helps only when you ask.
 
@@ -8,7 +8,7 @@ Built for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/) 
 
 When a robot fails mid-test, you're left with thousands of lines of ROS logs, often with no Wi-Fi and with code you can't paste into a public chatbot. LogLens fixes that:
 
-1. **Paste or open a log** (ROS 2 launch output, build errors, stack traces, dmesg). It's read locally and never uploaded.
+1. **Paste or open a log**: any error message, crash log, build output or terminal output. It's read locally and never uploaded.
 2. **Instant local filter**: LogLens counts fatals, errors and warnings and keeps only the lines that matter plus a little context.
 3. **On-device triage**: Gemini Nano summarizes what went wrong, lists the top issues with line numbers, and names the likely first failure. Click a line number to jump to it.
 4. **Optional cloud deep dive**: only the short, editable summary (never the raw log) goes to cloud Gemini for root cause, confirming commands and a fix.
@@ -32,7 +32,7 @@ A badge on every answer shows whether it ran **on-device** or **in the cloud**.
 
 ## Try it
 
-Click **Load sample AUV log** for a real-looking failure: an underwater robot's IMU drops off USB, the state estimator goes blind, the heading controller winds up, and the safety monitor kills the thrusters.
+Pick a sample from **Try a sample…**: a Python crash, a website build error, a phone app crash, or an underwater robot failure. No hardware, accounts or setup needed.
 
 ## Run it locally
 

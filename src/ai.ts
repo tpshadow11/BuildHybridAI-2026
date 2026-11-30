@@ -41,8 +41,7 @@ async function run(prompt: string, mode: InferenceMode, onChunk: (t: string) => 
  * is sent, never the full log.
  */
 export function triage(excerpt: string, strictPrivate: boolean, onChunk: (t: string) => void) {
-  const prompt = `You are LogLens, an assistant that helps robotics engineers debug.
-Below are the important lines from a robot or build log (line numbers included).
+  const prompt = `You are LogLens, a friendly assistant that helps people understand error logs.\nWrite for a beginner: plain words, no jargon without a short explanation.\nBelow are the important lines from a log (line numbers included).
 Reply in this exact format, plain text, no more than 120 words:
 
 SUMMARY: one sentence on what went wrong.
@@ -62,15 +61,14 @@ ${excerpt}`;
  * triage summary (which the user can see and edit) is sent, not the raw log.
  */
 export function deepDive(summary: string, context: string, onChunk: (t: string) => void) {
-  const prompt = `You are a senior robotics engineer (ROS 2, embedded, controls, perception).
-A teammate's on-device assistant summarized a failing run like this:
+  const prompt = `You are a senior software and robotics engineer who explains things kindly to beginners.\nThe user's on-device assistant summarized a failing run like this:
 
 ${summary}
 
 ${context ? `Extra context from the engineer: ${context}\n` : ''}
 Give, in under 250 words:
 1. Most likely root cause, and how confident you are.
-2. Three concrete checks or commands to confirm it (e.g. ros2 topic echo, ros2 doctor, dmesg, colcon flags).
+2. Three concrete checks or commands to confirm it.
 3. The most likely fix.`;
   return run(prompt, InferenceMode.PREFER_IN_CLOUD, onChunk);
 }

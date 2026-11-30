@@ -1,7 +1,7 @@
 import { triage, deepDive, onDeviceStatus } from './ai';
 import { digest, type LogDigest } from './logparse';
 import { escapeHtml, renderAnswer } from './render';
-import { SAMPLE_LOG } from './sample';
+import { SAMPLES } from './sample';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const logEl = $<HTMLTextAreaElement>('log');
@@ -60,9 +60,14 @@ async function showNanoStatus() {
 
 logEl.addEventListener('input', updateStats);
 
-$('sample').addEventListener('click', () => {
-  logEl.value = SAMPLE_LOG;
+const sampleEl = $<HTMLSelectElement>('sample');
+for (const s of SAMPLES) sampleEl.add(new Option(s.label, s.id));
+sampleEl.addEventListener('change', () => {
+  const s = SAMPLES.find((x) => x.id === sampleEl.value);
+  if (!s) return;
+  logEl.value = s.log;
   updateStats();
+  sampleEl.value = '';
 });
 
 $<HTMLInputElement>('file').addEventListener('change', async (e) => {
