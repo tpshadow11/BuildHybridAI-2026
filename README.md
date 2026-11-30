@@ -4,6 +4,8 @@
 
 Built for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/) with **Firebase AI Logic hybrid inference**: Gemini Nano runs on your device in Chrome, and Gemini in the cloud helps only when you ask.
 
+**Live demo:** <https://loglens-e7f60.web.app> (desktop Chrome)
+
 ## What it does
 
 When a robot fails mid-test, you're left with thousands of lines of ROS logs, often with no Wi-Fi and with code you can't paste into a public chatbot. LogLens fixes that:

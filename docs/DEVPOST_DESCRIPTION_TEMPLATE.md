@@ -30,7 +30,7 @@ Fitting long logs into Gemini Nano's small context window. We solved it with a l
 A Chrome extension that triages logs right inside CI pages and web terminals, plus ROS bag metadata support.
 
 ## Testing instructions for judges
-1. Open _URL_ in desktop Chrome.
+1. Open https://loglens-e7f60.web.app in desktop Chrome.
 2. Pick any sample from **Try a sample…**, then click **Analyze on-device**.
 3. Click **Ask cloud Gemini** for the deep dive.
 4. Optional: enable `chrome://flags` > "Gemma 4 for Built-in AI" and relaunch to see triage run on-device. Without it, triage falls back to the cloud automatically.
