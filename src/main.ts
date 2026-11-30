@@ -88,7 +88,11 @@ triageBtn.addEventListener('click', async () => {
   $('triageSource').textContent = '';
   triageBtn.disabled = true;
   try {
-    const { text, source } = await triage(current.excerpt, strictEl.checked, (t) => (out.innerHTML = renderAnswer(t)));
+    // Gemini Nano sometimes echoes the prompt's log section; hide it.
+    const clean = (t: string) => t.split(/\n\s*LOG LINES:/)[0].trimEnd();
+    const { text: raw, source } = await triage(current.excerpt, strictEl.checked, (t) => (out.innerHTML = renderAnswer(clean(t))));
+    const text = clean(raw);
+    out.innerHTML = renderAnswer(text);
     sourceLabel($('triageSource'), source);
     summaryEl.value = text.trim();
     $('deepOut').innerHTML = '';
