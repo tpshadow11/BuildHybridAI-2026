@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hybrid AI Starter</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Hybrid AI Starter</h1>
+      <p class="lede">
+        Runs Gemini Nano on your device in Chrome when it can, and falls back to Gemini in the cloud when it can't.
+      </p>
+
+      <label for="mode">Inference mode</label>
+      <select id="mode">
+        <option value="prefer_on_device" selected>Prefer on-device (falls back to cloud)</option>
+        <option value="only_on_device">On-device only</option>
+        <option value="prefer_in_cloud">Prefer cloud (falls back to on-device)</option>
+        <option value="only_in_cloud">Cloud only</option>
+      </select>
+
+      <label for="prompt">Prompt</label>
+      <textarea id="prompt" rows="4">Explain what a hybrid AI app is in two sentences.</textarea>
+
+      <button id="send">Send</button>
+
+      <p id="source" class="source"></p>
+      <pre id="output"></pre>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

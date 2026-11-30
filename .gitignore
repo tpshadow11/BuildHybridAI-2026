@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.firebase/
+*.log
+
+# Secrets: never commit these (hackathon rules forbid keys/tokens in the public repo)
+.env
+.env.local
+.env.*.local
+*service-account*.json
