@@ -1,24 +1,38 @@
-# Hybrid AI Starter (#BuildHybridAI 2026)
+# LogLens
 
-My entry for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/), Google's Devpost hackathon for apps that run AI **on-device and in the cloud** with **Firebase AI Logic**.
+**Private, offline AI that reads your robot logs.**
 
-> Rename this project and rewrite this README once the idea is chosen. Judges read it.
+Built for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/) with **Firebase AI Logic hybrid inference**: Gemini Nano runs on your device in Chrome, and Gemini in the cloud helps only when you ask.
 
-## What the app does
+## What it does
 
-_TODO: one paragraph. Who it's for, the problem, and why hybrid AI helps (privacy, offline, speed, cost)._
+When a robot fails mid-test, you're left with thousands of lines of ROS logs, often with no Wi-Fi and with code you can't paste into a public chatbot. LogLens fixes that:
+
+1. **Paste or open a log** (ROS 2 launch output, build errors, stack traces, dmesg). It's read locally and never uploaded.
+2. **Instant local filter**: LogLens counts fatals, errors and warnings and keeps only the lines that matter plus a little context.
+3. **On-device triage**: Gemini Nano summarizes what went wrong, lists the top issues with line numbers, and names the likely first failure. Click a line number to jump to it.
+4. **Optional cloud deep dive**: only the short, editable summary (never the raw log) goes to cloud Gemini for root cause, confirming commands and a fix.
+
+A badge on every answer shows whether it ran **on-device** or **in the cloud**.
 
 ## How it uses Firebase AI Logic
 
 | Feature | Inference mode | Why |
 |---|---|---|
-| Starter prompt box | `PREFER_ON_DEVICE` | Gemini Nano in Chrome when available, Gemini in the cloud otherwise |
-| _TODO_ | | |
+| Triage (default) | `PREFER_ON_DEVICE` | Private, free, works offline; falls back to cloud only if Nano is missing |
+| Triage (strict private mode) | `ONLY_ON_DEVICE` | Guarantees nothing leaves the machine |
+| Deep dive | `PREFER_IN_CLOUD` | Stronger reasoning, sees only the user-approved summary |
 
-- On-device: Gemini Nano in Chrome (Prompt API), via Firebase AI Logic hybrid inference.
-- Cloud fallback: `gemini-3.5-flash-lite` (set with `VITE_CLOUD_MODEL`).
-- App Check protects every AI request (required by Firebase AI Logic).
-- Code: [`src/firebase.ts`](src/firebase.ts) (setup), [`src/ai.ts`](src/ai.ts) (hybrid calls), [`src/main.ts`](src/main.ts) (UI).
+- On-device: Gemini Nano in Chrome via Firebase AI Logic hybrid inference.
+- Cloud: `gemini-3.5-flash-lite` (set with `VITE_CLOUD_MODEL`).
+- App Check (reCAPTCHA Enterprise) protects every AI request.
+- One `GenerativeModel` instance per inference mode.
+- The app reads `inferenceSource` from each response to show where it ran, and checks Chrome's `LanguageModel.availability()` to show Nano status.
+- Code: [`src/ai.ts`](src/ai.ts) (hybrid calls and prompts), [`src/firebase.ts`](src/firebase.ts) (Firebase + App Check), [`src/logparse.ts`](src/logparse.ts) (local log filter), [`src/main.ts`](src/main.ts) (UI).
+
+## Try it
+
+Click **Load sample AUV log** for a real-looking failure: an underwater robot's IMU drops off USB, the state estimator goes blind, the heading controller winds up, and the safety monitor kills the thrusters.
 
 ## Run it locally
 
@@ -37,9 +51,12 @@ Deploy to Firebase Hosting: `npm install -g firebase-tools`, `firebase login`, `
 ## Project layout
 
 ```
-index.html          page shell
+index.html          page layout
 src/firebase.ts     Firebase app, App Check, AI Logic setup
-src/ai.ts           hybrid inference helpers (one model per mode)
+src/ai.ts           hybrid inference: on-device triage, cloud deep dive
+src/logparse.ts     local (non-AI) log filter and stats
+src/render.ts       safe answer rendering with clickable line numbers
+src/sample.ts       sample AUV failure log
 src/main.ts         UI wiring
 src/style.css       styles
 docs/               hackathon requirements, submission checklist, description template

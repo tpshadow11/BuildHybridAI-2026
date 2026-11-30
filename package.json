@@ -1,8 +1,8 @@
 {
-  "name": "buildhybridai",
+  "name": "loglens",
   "private": true,
   "version": "0.1.0",
-  "description": "#BuildHybridAI 2026 entry: a hybrid on-device + cloud AI web app built with Firebase AI Logic.",
+  "description": "LogLens: private, offline AI that reads your robot logs. Firebase AI Logic hybrid inference.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {

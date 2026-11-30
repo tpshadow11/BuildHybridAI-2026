@@ -3,32 +3,66 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hybrid AI Starter</title>
+    <title>LogLens</title>
+    <meta name="description" content="Private, offline AI that reads your robot logs. On-device Gemini Nano with an optional cloud deep dive, powered by Firebase AI Logic." />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <header>
+      <div class="brand">
+        <span class="logo" aria-hidden="true">◎</span>
+        <div>
+          <h1>LogLens</h1>
+          <p class="tagline">Private, offline AI that reads your robot logs.</p>
+        </div>
+      </div>
+      <span id="nano" class="pill">Checking Gemini Nano…</span>
+    </header>
+
     <main>
-      <h1>Hybrid AI Starter</h1>
-      <p class="lede">
-        Runs Gemini Nano on your device in Chrome when it can, and falls back to Gemini in the cloud when it can't.
-      </p>
+      <section class="card">
+        <div class="row between">
+          <h2>1. Paste a log</h2>
+          <div class="row">
+            <button id="sample" class="ghost">Load sample AUV log</button>
+            <label class="ghost button">Open file<input id="file" type="file" accept=".log,.txt,.out,text/*" hidden /></label>
+          </div>
+        </div>
+        <textarea id="log" rows="12" spellcheck="false" placeholder="Paste a ROS 2 launch log, build output, stack trace, or dmesg output. It stays in your browser."></textarea>
+        <div id="stats" class="stats"></div>
+        <div class="row between">
+          <label class="toggle"><input id="strict" type="checkbox" /> Strict private mode (on-device only, never cloud)</label>
+          <button id="triage" class="primary">Analyze on-device</button>
+        </div>
+      </section>
 
-      <label for="mode">Inference mode</label>
-      <select id="mode">
-        <option value="prefer_on_device" selected>Prefer on-device (falls back to cloud)</option>
-        <option value="only_on_device">On-device only</option>
-        <option value="prefer_in_cloud">Prefer cloud (falls back to on-device)</option>
-        <option value="only_in_cloud">Cloud only</option>
-      </select>
+      <section id="triageCard" class="card" hidden>
+        <div class="row between">
+          <h2>2. Triage</h2>
+          <span id="triageSource" class="badge"></span>
+        </div>
+        <div id="triageOut" class="answer"></div>
+      </section>
 
-      <label for="prompt">Prompt</label>
-      <textarea id="prompt" rows="4">Explain what a hybrid AI app is in two sentences.</textarea>
+      <section id="deepCard" class="card" hidden>
+        <div class="row between">
+          <h2>3. Deep dive (optional)</h2>
+          <span id="deepSource" class="badge"></span>
+        </div>
+        <p class="hint">Only the text below goes to the cloud, never your raw log. Edit it to remove anything sensitive.</p>
+        <textarea id="summary" rows="6"></textarea>
+        <input id="context" type="text" placeholder="Optional context, e.g. 'BlueROV2, ROS 2 Humble, IMU on USB hub'" />
+        <div class="row end"><button id="deep" class="primary">Ask cloud Gemini</button></div>
+        <div id="deepOut" class="answer"></div>
+      </section>
 
-      <button id="send">Send</button>
-
-      <p id="source" class="source"></p>
-      <pre id="output"></pre>
+      <section id="findingsCard" class="card" hidden>
+        <h2>Flagged lines</h2>
+        <ol id="findings" class="findings"></ol>
+      </section>
     </main>
+
+    <footer>Built with Firebase AI Logic hybrid inference · Gemini Nano on-device · Gemini in the cloud</footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
