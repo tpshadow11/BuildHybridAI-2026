@@ -8,3 +8,6 @@ dist/
 .env.local
 .env.*.local
 *service-account*.json
+
+# macOS
+.DS_Store
