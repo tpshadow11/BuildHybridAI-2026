@@ -3,37 +3,38 @@
 **Tagline:** Private, offline AI that reads your error logs.
 
 ## Inspiration
-When a robot fails during a pool test or competition run, you get thousands of lines of ROS logs, often with no Wi-Fi, and often with code you're not allowed to paste into a public chatbot. Finding the first real failure under time pressure is slow and stressful.
+When an underwater robot fails during a pool test or competition run, you're left with thousands of lines of ROS logs, often with patchy Wi-Fi and code you're not allowed to paste into a public chatbot. You have one decision to make before the next run: what broke first?
 
 ## What it does
-- Paste or open any robot, build or system log. It's read in the browser and never uploaded.
-- A local filter flags fatals, errors and warnings instantly and keeps only the important lines.
-- Gemini Nano, running on-device in Chrome, writes a plain-English summary, the top issues with line numbers, and the likely first failure. Click a line number to jump to it.
-- An optional **Deep dive** sends only the short, editable summary to cloud Gemini for root cause, commands to confirm it, and a fix.
-- Every answer shows a badge: on-device or cloud.
+- Paste or open any robot, build or crash log. It's read in the browser and never uploaded.
+- **Local evidence selection, no AI:** counts every fatal, error and warning, collapses repeated messages (180 identical warnings become one line with a count), and always reserves room for every distinct fatal and error, their context, and the end of the run. Noise can't hide the real failure.
+- **Quick diagnosis on-device** with Gemini Nano: what went wrong, the top issues with clickable line numbers, the first failure, and what's just noise.
+- **Consent before cloud:** if Nano isn't available, LogLens shows the exact excerpt it would send and waits for approval. Strict private mode never uses the cloud.
+- **Honest about gaps:** if evidence didn't fit, or the AI contradicts the detected errors, the answer is flagged as incomplete.
+- **Deep dive** with cloud Gemini: separates facts from hypotheses, lists competing causes, and gives the next check that tells them apart. No invented confidence numbers.
 
 ## How we built it with Firebase AI Logic
-- Hybrid inference via the Firebase AI Logic Web SDK, one model instance per mode:
-  - Triage uses `PREFER_ON_DEVICE` (or `ONLY_ON_DEVICE` in strict private mode) because logs can be sensitive and debugging often happens offline.
-  - Deep dive uses `PREFER_IN_CLOUD` for stronger reasoning, but only on a user-approved summary.
-- `inferenceSource` on each response drives the on-device/cloud badge. Chrome's `LanguageModel.availability()` shows whether Nano is ready.
-- App Check with reCAPTCHA Enterprise protects the AI endpoint. Hosted on Firebase Hosting.
-- Built with TypeScript and Vite, no backend server.
+- Firebase AI Logic Web SDK with app-level routing between inference modes, one model instance per mode:
+  - `ONLY_ON_DEVICE` for the quick diagnosis when Gemini Nano is ready, so the log never leaves the laptop.
+  - `ONLY_IN_CLOUD` only after the user approves the exact excerpt, instead of a silent fallback.
+  - `PREFER_IN_CLOUD` for the deep dive, falling back to on-device when offline.
+- Chrome's `LanguageModel.availability()` decides the route and the button label; `inferenceSource` on each response drives the on-device/cloud badge.
+- App Check with reCAPTCHA Enterprise; hosted on Firebase Hosting. TypeScript + Vite, no backend.
 
 ## Value proposition
-For robotics students, competition teams and lab engineers who debug under time pressure, offline, or with sensitive code: on-device first keeps it private, free and fast, and the cloud adds depth without ever uploading the raw log.
+For robotics teams, students and developers who debug under time pressure, offline, or with sensitive code: private by default, fast, and explicit about what leaves the machine.
 
 ## Challenges
-Fitting long logs into Gemini Nano's small context window. We solved it with a local pre-filter that keeps errors plus surrounding context and caps the excerpt size.
+Our first version cut the log at a character limit in line order, so a log with 180 harmless warnings before the real error made the AI say "no errors occurred." We rebuilt evidence selection around priorities (fatals, errors, end of run, then collapsed warnings) and added a completeness check. The 183-line case is now a built-in sample.
 
 ## What's next
-A Chrome extension that triages logs right inside CI pages and web terminals, plus ROS bag metadata support.
+Testing on real, sanitized incidents from our underwater robotics team with known root causes; ROS bag metadata; a Chrome extension for CI pages.
 
 ## Testing instructions for judges
 1. Open https://loglens-e7f60.web.app in desktop Chrome.
-2. Pick any sample from **Try a sample…**, then click **Analyze on-device**.
-3. Click **Ask cloud Gemini** for the deep dive.
-4. Optional: enable `chrome://flags` > "Gemma 4 for Built-in AI" and relaunch to see triage run on-device. Without it, triage falls back to the cloud automatically.
+2. Pick **Robot mission: 183 noisy lines** (or any sample) from **Try a sample…** and click the main button. Without Gemini Nano it reads **Review excerpt for cloud analysis**: check the text and click **Send this to cloud Gemini**.
+3. Click **Ask cloud Gemini** for the deep dive (competing causes and the next check).
+4. Optional: enable `chrome://flags` > "Gemma 4 for Built-in AI" and relaunch Chrome. The button then says **Analyze on-device** and the diagnosis runs locally with a green badge.
 
 ## Video plan (3:00 max)
 - 0:00 to 0:30: the problem (a failed robot run, a huge log, no Wi-Fi, private code) and the one-line pitch.

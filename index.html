@@ -36,11 +36,22 @@
         </div>
       </section>
 
+      <section id="reviewCard" class="card warn-card" hidden>
+        <h2>Review before anything leaves your laptop</h2>
+        <p class="hint">Gemini Nano isn't available in this browser, so this analysis would run in the cloud. This is the exact text that would be sent. Edit or delete anything sensitive, or cancel. The flagged lines below still work without AI.</p>
+        <textarea id="reviewText" rows="10" spellcheck="false"></textarea>
+        <div class="row end">
+          <button id="reviewCancel" class="ghost">Cancel</button>
+          <button id="reviewSend" class="primary">Send this to cloud Gemini</button>
+        </div>
+      </section>
+
       <section id="triageCard" class="card" hidden>
         <div class="row between">
           <h2>2. Quick diagnosis</h2>
           <span id="triageSource" class="badge"></span>
         </div>
+        <div id="incomplete" class="notice" hidden></div>
         <div id="triageOut" class="answer"></div>
       </section>
 
@@ -49,15 +60,15 @@
           <h2>3. Deep dive (optional)</h2>
           <span id="deepSource" class="badge"></span>
         </div>
-        <p class="hint">Only the text below goes to the cloud, never your raw log. Edit it to remove anything sensitive.</p>
-        <textarea id="summary" rows="6"></textarea>
+        <p class="hint">Get competing explanations and the next check that tells them apart. Only the text below is sent (the diagnosis plus the key log lines), never your full log. Edit it to remove anything sensitive.</p>
+        <textarea id="summary" rows="9" spellcheck="false"></textarea>
         <input id="context" type="text" placeholder="Optional context, e.g. 'Python 3.12 on Mac, running in VS Code'" />
         <div class="row end"><button id="deep" class="primary">Ask cloud Gemini</button></div>
         <div id="deepOut" class="answer"></div>
       </section>
 
       <section id="findingsCard" class="card" hidden>
-        <h2>Flagged lines</h2>
+        <h2>Flagged lines <span class="hint">(found locally, no AI)</span></h2>
         <ol id="findings" class="findings"></ol>
       </section>
     </main>

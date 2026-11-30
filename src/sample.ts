@@ -94,9 +94,20 @@ const ANDROID_LOG = `11-29 18:21:03.114  8123  8123 I ActivityManager: Start pro
 11-29 18:21:03.731  1502  1690 W ActivityTaskManager:   Force finishing activity com.example.habits/.MainActivity
 11-29 18:21:03.890  1502  1525 I ActivityManager: Process com.example.habits (pid 8123) has died: fg  TOP`;
 
+// The "noisy" case from a critical review: 180 harmless warnings bury the
+// real failure at the very end. LogLens must still find lines 182 and 183.
+const NOISY_LOG = [
+  '[INFO] [1733000100.000] [launch]: Starting mission "pier_survey_03" on auv-2',
+  ...Array.from({ length: 180 }, (_, i) =>
+    `[rviz2-7] [WARN] [${(1733000100.1 + i * 0.05).toFixed(3)}] [rviz2]: Theme "dark-hc" missing icon "${['panel', 'grid', 'axes', 'tf'][i % 4]}.svg", using default`),
+  '[mission_executive-5] [ERROR] [1733000109.140] [mission_executive]: Route file not found: /home/auv/missions/pier_survey_03/route.yaml',
+  '[mission_executive-5] [FATAL] [1733000109.141] [mission_executive]: Cannot load route for "pier_survey_03", cancelling mission and surfacing',
+].join('\n');
+
 export const SAMPLES: { id: string; label: string; log: string }[] = [
+  { id: 'robot', label: 'Robot (AUV) field-test failure', log: AUV_LOG },
+  { id: 'noisy', label: 'Robot mission: 183 noisy lines', log: NOISY_LOG },
   { id: 'python', label: 'Python crash', log: PYTHON_LOG },
   { id: 'web', label: 'Website build error', log: WEB_BUILD_LOG },
   { id: 'android', label: 'Phone app crash', log: ANDROID_LOG },
-  { id: 'robot', label: 'Robot (AUV) failure', log: AUV_LOG },
 ];

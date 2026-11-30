@@ -34,42 +34,54 @@ async function run(prompt: string, mode: InferenceMode, onChunk: (t: string) => 
   return { text, source: response.inferenceSource ?? 'unknown' };
 }
 
-/**
- * Step 1, triage. Runs on-device. In strict private mode it never falls back
- * to the cloud (ONLY_ON_DEVICE); otherwise it falls back only if Gemini Nano
- * isn't available (PREFER_ON_DEVICE). Either way, only the filtered excerpt
- * is sent, never the full log.
- */
-export function triage(excerpt: string, strictPrivate: boolean, onChunk: (t: string) => void) {
-  const prompt = `You are LogLens, a friendly assistant that helps people understand error logs.\nWrite for a beginner: plain words, no jargon without a short explanation.\nBelow are the important lines from a log (line numbers included).
-Reply in this exact format, plain text, no more than 120 words:
+const TRIAGE_RULES = `You are LogLens, a careful assistant that helps people understand error logs.
+Write for a beginner: plain words, explain any jargon briefly.
+The evidence below was selected from a longer log. It starts with FULL LOG counts for the whole log,
+then [FATAL] and [ERROR] blocks with context, then [END OF LOG], then collapsed [WARNINGS].
+Rules:
+- FATAL and ERROR lines matter far more than warnings. Repeated warnings are usually noise.
+- If the counts show any fatal or error lines, never say that no errors occurred.
+- Only state what the lines show. If the cause is not proven by the log, say what is uncertain.
+- Cite line numbers for every claim.
+Reply in this exact format, plain text, at most 140 words:
 
 SUMMARY: one sentence on what went wrong.
 TOP ISSUES:
 - <issue> (line N)
 - <issue> (line N)
-- <issue> (line N)
-LIKELY FIRST FAILURE: line N, and why it probably caused the rest.
+LIKELY FIRST FAILURE: line N, and how it led to the rest.
+NOISE: one short sentence on what can be ignored, or "none".`;
 
-LOG LINES:
-${excerpt}`;
-  return run(prompt, strictPrivate ? InferenceMode.ONLY_ON_DEVICE : InferenceMode.PREFER_ON_DEVICE, onChunk);
+/**
+ * Step 1, quick diagnosis. Where it runs is decided by the app, never silently:
+ * - "device": ONLY_ON_DEVICE, so the log cannot leave the machine.
+ * - "cloud": ONLY_IN_CLOUD, used only after the user has reviewed and approved
+ *   the exact excerpt (when Gemini Nano is unavailable).
+ * Only the selected evidence is sent, never the full log.
+ */
+export function triage(excerpt: string, where: 'device' | 'cloud', onChunk: (t: string) => void) {
+  const prompt = `${TRIAGE_RULES}\n\nEVIDENCE:\n${excerpt}`;
+  return run(prompt, where === 'device' ? InferenceMode.ONLY_ON_DEVICE : InferenceMode.ONLY_IN_CLOUD, onChunk);
 }
 
 /**
- * Step 2, deep dive. Prefers the cloud for stronger reasoning. Only the short
- * triage summary (which the user can see and edit) is sent, not the raw log.
+ * Step 2, deep dive. Prefers the cloud for stronger reasoning and falls back to
+ * on-device if the cloud is unreachable. Only the text the user saw and edited
+ * in the deep-dive box is sent.
  */
-export function deepDive(summary: string, context: string, onChunk: (t: string) => void) {
-  const prompt = `You are a senior software and robotics engineer who explains things kindly to beginners.\nThe user's on-device assistant summarized a failing run like this:
+export function deepDive(packet: string, context: string, onChunk: (t: string) => void) {
+  const prompt = `You are a senior software and robotics engineer helping someone debug from a log.
+Be rigorous: separate what the log proves from what is a hypothesis. Do not give percentages or confidence numbers.
+If the evidence cannot tell causes apart, say so plainly.
 
-${summary}
-
-${context ? `Extra context from the engineer: ${context}\n` : ''}
-Give, in under 250 words:
-1. Most likely root cause, and how confident you are.
-2. Three concrete checks or commands to confirm it.
-3. The most likely fix.`;
+CASE (the quick diagnosis plus the key log lines, chosen and possibly edited by the user):
+${packet}
+${context ? `\nEXTRA CONTEXT FROM THE USER: ${context}\n` : ''}
+Answer in plain text with these headings, under 260 words:
+WHAT THE LOG SHOWS: facts only, with line numbers.
+POSSIBLE CAUSES: two or three explanations that fit the evidence, one line each.
+NEXT CHECK: the single most useful check or command that tells those causes apart, and what each result would mean.
+IF CONFIRMED: the most likely fix for each cause, one line each.`;
   return run(prompt, InferenceMode.PREFER_IN_CLOUD, onChunk);
 }
 

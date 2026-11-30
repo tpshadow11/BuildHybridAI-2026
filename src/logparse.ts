@@ -1,67 +1,163 @@
-// Local, non-AI log parsing. Runs instantly in the browser and shrinks a long
-// log down to the lines that matter, so the on-device model gets a small,
-// focused prompt (Gemini Nano has a limited context window).
+// Local, non-AI log parsing. Runs instantly in the browser and turns a long,
+// noisy log into a small evidence packet for the model.
+//
+// Evidence selection rules (in priority order, so noise can never crowd out
+// the decisive lines):
+//   1. Full-log severity counts always go first.
+//   2. Every distinct FATAL message, with context.
+//   3. Every distinct ERROR message, with context.
+//   4. The last lines of the log (how the run ended).
+//   5. Repeated warnings, collapsed to one line each with a count and range.
+// If a fatal or error group still doesn't fit, the digest says so and the UI
+// marks the analysis as incomplete.
 
 export type Level = 'FATAL' | 'ERROR' | 'WARN';
 
-export interface Finding {
-  line: number; // 1-based line number in the original log
+export interface Group {
   level: Level;
+  /** Normalized message used for grouping (timestamps and numbers removed). */
+  key: string;
+  /** First occurrence, as written in the log. */
   text: string;
+  count: number;
+  first: number; // 1-based line numbers
+  last: number;
+  lines: number[];
 }
 
 export interface LogDigest {
   totalLines: number;
   counts: Record<Level, number>;
-  findings: Finding[];
-  /** The excerpt actually sent to the model: findings plus a little context. */
+  groups: Group[];
+  /** Exactly the text sent to the model. */
   excerpt: string;
+  /** Fatal/error groups that did not fit in the excerpt. */
+  omitted: Group[];
 }
 
 const PATTERNS: [Level, RegExp][] = [
   ['FATAL', /\b(FATAL|CRITICAL|panic|Segmentation fault|core dumped|Aborted|terminate called)\b/i],
-  ['ERROR', /\b(ERROR|ERR|Exception|Traceback|failed|failure|error:|undefined reference|No such file|timed? ?out|has died|exit code [1-9]|disconnect(ed)?)\b/i],
+  ['ERROR', /\b(ERROR|ERR|Exception|Traceback|failed|failure|error:|undefined reference|No such file|not found|timed? ?out|has died|exit code [1-9]|disconnect(ed)?)\b/i],
   // Android logcat style: "11-29 18:21:03.702  8123  8140 E Tag: ..."
   ['ERROR', /^\d\d-\d\d \S+\s+\d+\s+\d+ E /],
   ['WARN', /^\d\d-\d\d \S+\s+\d+\s+\d+ W /],
   ['WARN', /\b(WARN|WARNING|deprecated|retrying|dropped|lost|stale)\b/i],
 ];
 
-function classify(line: string): Level | null {
+export function classify(line: string): Level | null {
   for (const [level, re] of PATTERNS) if (re.test(line)) return level;
   return null;
 }
 
-export function digest(log: string, maxChars = 6000, context = 2): LogDigest {
+/** Strips timestamps, pids, hex and numbers so repeated messages group together. */
+function normalize(line: string): string {
+  return line
+    .replace(/\[\d+(\.\d+)?\]/g, '')
+    .replace(/\d{2,4}[-/]\d{2}[-/]\d{2,4}[ T]?[\d:.,]*/g, '')
+    .replace(/\b\d{1,2}:\d{2}:\d{2}([.,]\d+)?\b/g, '')
+    .replace(/0x[0-9a-f]+/gi, '#')
+    .replace(/\d+(\.\d+)?/g, '#')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+const SEVERITY: Record<Level, number> = { FATAL: 0, ERROR: 1, WARN: 2 };
+
+export function digest(log: string, maxChars = 6000, context = 2, tail = 6): LogDigest {
   const lines = log.split(/\r?\n/);
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
   const counts: Record<Level, number> = { FATAL: 0, ERROR: 0, WARN: 0 };
-  const findings: Finding[] = [];
-  const keep = new Set<number>();
+  const byKey = new Map<string, Group>();
 
   lines.forEach((text, i) => {
     const level = classify(text);
     if (!level) return;
     counts[level]++;
-    findings.push({ line: i + 1, level, text: text.trim() });
-    // Keep more context around errors than warnings.
-    const span = level === 'WARN' ? 0 : context;
-    for (let j = Math.max(0, i - span); j <= Math.min(lines.length - 1, i + span); j++) keep.add(j);
+    const key = level + '|' + normalize(text);
+    const g = byKey.get(key);
+    if (g) {
+      g.count++;
+      g.last = i + 1;
+      g.lines.push(i + 1);
+    } else {
+      byKey.set(key, { level, key, text: text.trim(), count: 1, first: i + 1, last: i + 1, lines: [i + 1] });
+    }
   });
 
-  // Fall back to the last lines of the log when nothing matched.
-  if (keep.size === 0) for (let j = Math.max(0, lines.length - 40); j < lines.length; j++) keep.add(j);
+  const groups = [...byKey.values()].sort((a, b) => SEVERITY[a.level] - SEVERITY[b.level] || a.first - b.first);
+  const distinct = (l: Level) => groups.filter((g) => g.level === l).length;
 
-  let excerpt = '';
-  let prev = -2;
-  for (const i of [...keep].sort((a, b) => a - b)) {
-    const piece = (i !== prev + 1 ? '...\n' : '') + `${i + 1}: ${lines[i]}\n`;
-    if (excerpt.length + piece.length > maxChars) {
-      excerpt += '... (truncated)\n';
-      break;
+  const header =
+    `FULL LOG: ${lines.length} lines. ${counts.FATAL} fatal (${distinct('FATAL')} distinct), ` +
+    `${counts.ERROR} error (${distinct('ERROR')} distinct), ${counts.WARN} warning (${distinct('WARN')} distinct) lines.\n`;
+
+  // Pick which lines to quote, in priority order, within the budget. The
+  // picked lines are then printed in their original order so the model can
+  // follow the cascade from first failure to final crash.
+  const shown = new Set<number>(); // 0-based indexes
+  const omitted: Group[] = [];
+  const lineCost = (j: number) => String(j + 1).length + lines[j].length + 14;
+  let used = header.length + 40;
+
+  const take = (from: number, to: number): boolean => {
+    const idx: number[] = [];
+    for (let j = Math.max(0, from); j <= Math.min(lines.length - 1, to); j++) if (!shown.has(j)) idx.push(j);
+    const cost = idx.reduce((n, j) => n + lineCost(j), 0);
+    if (used + cost > maxChars * 0.8) return false; // keep ~20% for the warning summary
+    idx.forEach((j) => shown.add(j));
+    used += cost;
+    return true;
+  };
+
+  for (const level of ['FATAL', 'ERROR'] as Level[]) {
+    for (const g of groups.filter((x) => x.level === level)) {
+      const i = g.first - 1;
+      if (shown.has(i)) {
+        take(i - context, i + context); // already quoted; add context if it fits
+        continue;
+      }
+      // Full context first; if that doesn't fit, the line alone.
+      if (!take(i - context, i + context) && !take(i, i)) omitted.push(g);
     }
-    excerpt += piece;
-    prev = i;
+  }
+  take(lines.length - tail, lines.length - 1); // how the run ended
+  if (groups.length === 0) take(lines.length - 40, lines.length - 1);
+
+  const tagOf = (j: number) => {
+    const level = classify(lines[j]);
+    return level === 'FATAL' ? '>>FATAL>> ' : level === 'ERROR' ? '>>ERROR>> ' : '';
+  };
+  let quoted = 'KEY LINES (original order; "..." = lines skipped; >>FATAL>> and >>ERROR>> mark detected failures):\n';
+  let prev = -2;
+  for (const j of [...shown].sort((x, y) => x - y)) {
+    if (j !== prev + 1) quoted += '...\n';
+    quoted += `${j + 1}: ${tagOf(j)}${lines[j]}\n`;
+    prev = j;
+  }
+  if (prev !== lines.length - 1) quoted += '...\n';
+  const sections: string[] = [quoted];
+  used = header.length + quoted.length;
+
+  // Warnings, collapsed: one line per distinct message, most frequent first.
+  const warns = groups.filter((g) => g.level === 'WARN').sort((a, b) => b.count - a.count);
+  if (warns.length) {
+    let body = '[WARNINGS, collapsed]\n';
+    let n = 0;
+    for (const g of warns) {
+      const line = g.count > 1 ? `${g.count}x lines ${g.first}-${g.last}: ${g.text}` : `${g.first}: ${g.text}`;
+      if (used + body.length + line.length + 1 > maxChars) {
+        body += `... ${warns.length - n} more distinct warnings not shown\n`;
+        break;
+      }
+      body += line + '\n';
+      n++;
+    }
+    if (used + body.length <= maxChars + 120) {
+      sections.push(body);
+      used += body.length;
+    }
   }
 
-  return { totalLines: lines.length, counts, findings, excerpt };
+  return { totalLines: lines.length, counts, groups, excerpt: header + sections.join(''), omitted };
 }

@@ -8,12 +8,14 @@ Built for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/) 
 
 ## What it does
 
-When a robot fails mid-test, you're left with thousands of lines of ROS logs, often with no Wi-Fi and with code you can't paste into a public chatbot. LogLens fixes that:
+Built first for robotics field tests: your robot stopped, you have an exported log, a laptop, patchy Wi-Fi, and one decision to make before the next run. It works the same for any crash or build log.
 
-1. **Paste or open a log**: any error message, crash log, build output or terminal output. It's read locally and never uploaded.
-2. **Instant local filter**: LogLens counts fatals, errors and warnings and keeps only the lines that matter plus a little context.
-3. **On-device triage**: Gemini Nano summarizes what went wrong, lists the top issues with line numbers, and names the likely first failure. Click a line number to jump to it.
-4. **Optional cloud deep dive**: only the short, editable summary (never the raw log) goes to cloud Gemini for root cause, confirming commands and a fix.
+1. **Paste or open a log.** It's read locally and never uploaded.
+2. **Local evidence selection (no AI).** LogLens counts fatals, errors and warnings across the whole log, collapses repeated messages into one line with a count and line range, and builds a small evidence packet with a fixed priority: full-log counts, every distinct fatal, every distinct error (with context), the end of the run, then collapsed warnings. 180 noisy warnings can no longer push the real failure out.
+3. **Quick diagnosis on-device.** Gemini Nano explains what went wrong, the top issues with line numbers, the first failure, and what is noise. Click a line number to jump to it.
+4. **Nothing goes to the cloud without consent.** If Nano isn't available, the button becomes **Review excerpt for cloud analysis** and shows the exact text that would be sent, editable, before anything leaves the laptop. Strict private mode never uses the cloud.
+5. **Honest about gaps.** If a detected fatal/error didn't fit in the evidence, or the AI claims "no errors" when LogLens found some, the answer is flagged as incomplete.
+6. **Deep dive.** Sends the diagnosis plus the key log lines (shown and editable) to cloud Gemini, which separates what the log proves from hypotheses, lists competing causes, and gives the **next check that tells them apart**. No made-up confidence percentages.
 
 A badge on every answer shows whether it ran **on-device** or **in the cloud**.
 
@@ -21,20 +23,22 @@ A badge on every answer shows whether it ran **on-device** or **in the cloud**.
 
 | Feature | Inference mode | Why |
 |---|---|---|
-| Triage (default) | `PREFER_ON_DEVICE` | Private, free, works offline; falls back to cloud only if Nano is missing |
-| Triage (strict private mode) | `ONLY_ON_DEVICE` | Guarantees nothing leaves the machine |
-| Deep dive | `PREFER_IN_CLOUD` | Stronger reasoning, sees only the user-approved summary |
+| Quick diagnosis, Nano available | `ONLY_ON_DEVICE` | The log cannot leave the machine; works offline |
+| Quick diagnosis, Nano missing | `ONLY_IN_CLOUD`, after the user approves the exact excerpt | Explicit consent instead of a silent fallback |
+| Deep dive | `PREFER_IN_CLOUD` | Stronger reasoning; falls back to on-device when offline |
 
-- On-device: Gemini Nano in Chrome via Firebase AI Logic hybrid inference.
+- On-device: Gemini Nano in Chrome via Firebase AI Logic hybrid inference. The app checks Chrome's `LanguageModel.availability()` to choose the route and label the button.
 - Cloud: `gemini-3.5-flash-lite` (set with `VITE_CLOUD_MODEL`).
 - App Check (reCAPTCHA Enterprise) protects every AI request.
-- One `GenerativeModel` instance per inference mode.
-- The app reads `inferenceSource` from each response to show where it ran, and checks Chrome's `LanguageModel.availability()` to show Nano status.
-- Code: [`src/ai.ts`](src/ai.ts) (hybrid calls and prompts), [`src/firebase.ts`](src/firebase.ts) (Firebase + App Check), [`src/logparse.ts`](src/logparse.ts) (local log filter), [`src/main.ts`](src/main.ts) (UI).
+- One `GenerativeModel` instance per inference mode; `inferenceSource` on each response drives the badge.
+- Code: [`src/logparse.ts`](src/logparse.ts) (evidence selection), [`src/ai.ts`](src/ai.ts) (routing and prompts), [`src/main.ts`](src/main.ts) (UI and consent flow), [`src/firebase.ts`](src/firebase.ts) (Firebase + App Check).
 
 ## Try it
 
-Pick a sample from **Try a sample…**: a Python crash, a website build error, a phone app crash, or an underwater robot failure. No hardware, accounts or setup needed.
+Pick a sample from **Try a sample…**:
+- **Robot (AUV) field-test failure**: the IMU drops off USB, the estimator goes blind, the heading controller winds up, and the safety monitor kills the thrusters.
+- **Robot mission: 183 noisy lines**: 180 harmless display warnings, then the real failure at the very end (missing route file on line 182, mission cancelled on line 183).
+- Python crash, website build error, phone app crash.
 
 ## Run it locally
 

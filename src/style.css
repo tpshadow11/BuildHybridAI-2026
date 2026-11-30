@@ -50,3 +50,7 @@ button:disabled { opacity: .55; cursor: default; }
 footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 16px 24px; }
 [hidden] { display: none !important; }
 select { font: inherit; font-size: 14px; border-radius: 10px; padding: 9px 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+.warn-card { border-color: var(--mid); }
+.notice { background: color-mix(in srgb, var(--mid) 16%, transparent); border: 1px solid var(--mid); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.findings .rep { margin-left: 8px; color: var(--muted); font-family: inherit; white-space: nowrap; }
+h2 .hint { font-weight: 400; }
