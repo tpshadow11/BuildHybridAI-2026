@@ -45,6 +45,15 @@ const PATTERNS: [Level, RegExp][] = [
 ];
 
 export function classify(line: string): Level | null {
+  // An explicit level tag written by the logger wins over keyword guesses.
+  const tag = /\[(FATAL|ERROR|WARN|WARNING)\]|\b(FATAL|ERROR|WARNING|WARN)\b(?=\s)/.exec(line);
+  if (tag) {
+    const t = (tag[1] || tag[2]).toUpperCase();
+    if (t === 'FATAL') return 'FATAL';
+    if (t === 'ERROR') return 'ERROR';
+    if (/\b(FATAL|panic|Segmentation fault|core dumped)\b/i.test(line)) return 'FATAL';
+    return 'WARN';
+  }
   for (const [level, re] of PATTERNS) if (re.test(line)) return level;
   return null;
 }
@@ -131,7 +140,7 @@ export function digest(log: string, maxChars = 6000, context = 2, tail = 6): Log
   let quoted = 'KEY LINES (original order; "..." = lines skipped; >>FATAL>> and >>ERROR>> mark detected failures):\n';
   let prev = -2;
   for (const j of [...shown].sort((x, y) => x - y)) {
-    if (j !== prev + 1) quoted += '...\n';
+    if (j !== prev + 1 && j !== 0) quoted += '...\n';
     quoted += `${j + 1}: ${tagOf(j)}${lines[j]}\n`;
     prev = j;
   }
@@ -140,12 +149,17 @@ export function digest(log: string, maxChars = 6000, context = 2, tail = 6): Log
   used = header.length + quoted.length;
 
   // Warnings, collapsed: one line per distinct message, most frequent first.
-  const warns = groups.filter((g) => g.level === 'WARN').sort((a, b) => b.count - a.count);
+  // Count each line once: leave out warnings already quoted above, and say how
+  // many more times a partly quoted warning repeats elsewhere.
+  const warns = groups
+    .filter((g) => g.level === 'WARN' && g.lines.some((n) => !shown.has(n - 1)))
+    .sort((a, b) => b.count - a.count);
   if (warns.length) {
-    let body = '[WARNINGS, collapsed]\n';
+    let body = 'WARNINGS NOT QUOTED ABOVE (collapsed):\n';
     let n = 0;
     for (const g of warns) {
-      const line = g.count > 1 ? `${g.count}x lines ${g.first}-${g.last}: ${g.text}` : `${g.first}: ${g.text}`;
+      const rest = g.lines.filter((n) => !shown.has(n - 1));
+      const line = rest.length > 1 ? `${rest.length}x more, lines ${rest[0]}-${rest[rest.length - 1]}: ${g.text}` : `${rest[0]}: ${g.text}`;
       if (used + body.length + line.length + 1 > maxChars) {
         body += `... ${warns.length - n} more distinct warnings not shown\n`;
         break;

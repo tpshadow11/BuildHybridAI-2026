@@ -12,10 +12,10 @@ Built first for robotics field tests: your robot stopped, you have an exported l
 
 1. **Paste or open a log.** It's read locally and never uploaded.
 2. **Local evidence selection (no AI).** LogLens counts fatals, errors and warnings across the whole log, collapses repeated messages into one line with a count and line range, and builds a small evidence packet with a fixed priority: full-log counts, every distinct fatal, every distinct error (with context), the end of the run, then collapsed warnings. 180 noisy warnings can no longer push the real failure out.
-3. **Quick diagnosis on-device.** Gemini Nano explains what went wrong, the top issues with line numbers, the first failure, and what is noise. Click a line number to jump to it.
+3. **Quick diagnosis on-device.** Gemini Nano reports the first reported error and the earliest relevant clue (often a warning before it), how the failure unfolded, whether the system recovered, and what is noise (only with a reason). Click a line number to jump to it.
 4. **Nothing goes to the cloud without consent.** If Nano isn't available, the button becomes **Review excerpt for cloud analysis** and shows the exact text that would be sent, editable, before anything leaves the laptop. Strict private mode never uses the cloud.
 5. **Honest about gaps.** If a detected fatal/error didn't fit in the evidence, or the AI claims "no errors" when LogLens found some, the answer is flagged as incomplete.
-6. **Deep dive.** Sends the diagnosis plus the key log lines (shown and editable) to cloud Gemini, which separates what the log proves from hypotheses, lists competing causes, and gives the **next check that tells them apart**. No made-up confidence percentages.
+6. **Deep dive.** Sends the diagnosis plus exactly the evidence already approved, so redactions carry forward (shown and editable), to cloud Gemini, which separates what the log proves from hypotheses, lists competing causes, and gives the **next check that tells them apart**. No made-up confidence percentages.
 
 A badge on every answer shows whether it ran **on-device** or **in the cloud**.
 
@@ -38,6 +38,7 @@ A badge on every answer shows whether it ran **on-device** or **in the cloud**.
 Pick a sample from **Try a sample…**:
 - **Robot (AUV) field-test failure**: the IMU drops off USB, the estimator goes blind, the heading controller winds up, and the safety monitor kills the thrusters.
 - **Robot mission: 183 noisy lines**: 180 harmless display warnings, then the real failure at the very end (missing route file on line 182, mission cancelled on line 183).
+- **Robot: stale camera frame, safe stop**: the first clue is a warning (a frame 1,800 ms old), the first error is the planner losing its pose, and the vehicle stops safely.
 - Python crash, website build error, phone app crash.
 
 ## Run it locally

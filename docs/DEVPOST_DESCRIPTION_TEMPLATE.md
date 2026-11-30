@@ -8,10 +8,10 @@ When an underwater robot fails during a pool test or competition run, you're lef
 ## What it does
 - Paste or open any robot, build or crash log. It's read in the browser and never uploaded.
 - **Local evidence selection, no AI:** counts every fatal, error and warning, collapses repeated messages (180 identical warnings become one line with a count), and always reserves room for every distinct fatal and error, their context, and the end of the run. Noise can't hide the real failure.
-- **Quick diagnosis on-device** with Gemini Nano: what went wrong, the top issues with clickable line numbers, the first failure, and what's just noise.
+- **Quick diagnosis on-device** with Gemini Nano: the first reported error *and* the earliest relevant clue (often a warning before it), how the failure unfolded, whether the system recovered, and what's noise (only with a reason). It uses the log's own words, so a controlled abort is never called a crash.
 - **Consent before cloud:** if Nano isn't available, LogLens shows the exact excerpt it would send and waits for approval. Strict private mode never uses the cloud.
 - **Honest about gaps:** if evidence didn't fit, or the AI contradicts the detected errors, the answer is flagged as incomplete.
-- **Deep dive** with cloud Gemini: separates facts from hypotheses, lists competing causes, and gives the next check that tells them apart. No invented confidence numbers.
+- **Deep dive** with cloud Gemini: reuses exactly the evidence you approved (redactions carry forward), separates facts from hypotheses, lists competing causes, and gives the next check that tells them apart. No invented confidence numbers.
 
 ## How we built it with Firebase AI Logic
 - Firebase AI Logic Web SDK with app-level routing between inference modes, one model instance per mode:
@@ -25,10 +25,10 @@ When an underwater robot fails during a pool test or competition run, you're lef
 For robotics teams, students and developers who debug under time pressure, offline, or with sensitive code: private by default, fast, and explicit about what leaves the machine.
 
 ## Challenges
-Our first version cut the log at a character limit in line order, so a log with 180 harmless warnings before the real error made the AI say "no errors occurred." We rebuilt evidence selection around priorities (fatals, errors, end of run, then collapsed warnings) and added a completeness check. The 183-line case is now a built-in sample.
+Our first version cut the log at a character limit in line order, so a log with 180 harmless warnings before the real error made the AI say "no errors occurred." We rebuilt evidence selection around priorities (fatals, errors, end of run, then collapsed warnings) and added a completeness check. The 183-line case is now a built-in sample. A second round of testing showed the opposite trap: when the first clue is a warning (a camera frame 1,800 ms stale) and the first error is only the symptom (the planner losing its pose). The diagnosis now reports both the first error and the earliest clue, and that camera log is a built-in sample too.
 
 ## What's next
-Testing on real, sanitized incidents from our underwater robotics team with known root causes; ROS bag metadata; a Chrome extension for CI pages.
+**Compare with the last successful run:** open yesterday's working log and today's failing one, both kept on the laptop, and LogLens shows the earliest meaningful divergence with clickable lines from each run, plus one check that separates the plausible causes. After that: testing on real, sanitized incidents from our underwater robotics team with known outcomes, and ROS bag metadata.
 
 ## Testing instructions for judges
 1. Open https://loglens-e7f60.web.app in desktop Chrome.

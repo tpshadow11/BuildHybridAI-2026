@@ -104,9 +104,18 @@ const NOISY_LOG = [
   '[mission_executive-5] [FATAL] [1733000109.141] [mission_executive]: Cannot load route for "pier_survey_03", cancelling mission and surfacing',
 ].join('\n');
 
+// Where the first clue is a WARNING, not the first ERROR (from a second review).
+const CAMERA_LOG = `[camera_driver-1] [INFO] [1733001200.000] [camera_driver]: Streaming /camera/image_raw at 10 Hz
+[perception-2] [WARN] [1733001201.900] [perception]: Frame 101 is 1800 ms old (budget 100 ms)
+[perception-2] [WARN] [1733001201.901] [perception]: Dropping stale frame 101
+[planner-3] [ERROR] [1733001202.400] [planner]: No pose estimate for 500 ms, cannot plan
+[controller-4] [WARN] [1733001202.410] [controller]: Planner timeout, commanding safe stop
+[controller-4] [INFO] [1733001202.900] [controller]: Vehicle stopped safely, holding position`;
+
 export const SAMPLES: { id: string; label: string; log: string }[] = [
   { id: 'robot', label: 'Robot (AUV) field-test failure', log: AUV_LOG },
   { id: 'noisy', label: 'Robot mission: 183 noisy lines', log: NOISY_LOG },
+  { id: 'camera', label: 'Robot: stale camera frame, safe stop', log: CAMERA_LOG },
   { id: 'python', label: 'Python crash', log: PYTHON_LOG },
   { id: 'web', label: 'Website build error', log: WEB_BUILD_LOG },
   { id: 'android', label: 'Phone app crash', log: ANDROID_LOG },

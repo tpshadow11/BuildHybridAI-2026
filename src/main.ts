@@ -1,5 +1,5 @@
 import { triage, deepDive, onDeviceStatus } from './ai';
-import { digest, type LogDigest, type Group } from './logparse';
+import { digest, type LogDigest } from './logparse';
 import { escapeHtml, renderAnswer } from './render';
 import { SAMPLES } from './sample';
 
@@ -57,16 +57,6 @@ function renderFindings() {
     .join('');
 }
 
-/** Key fatal/error lines, so the deep dive can see the evidence and not only the summary. */
-function keyLines(groups: Group[]): string {
-  const key = groups.filter((g) => g.level !== 'WARN').slice(0, 12);
-  const warns = groups.filter((g) => g.level === 'WARN').sort((a, b) => b.count - a.count).slice(0, 3);
-  return [
-    ...key.map((g) => `${g.first}: ${g.text}${g.count > 1 ? ` [repeated ${g.count}x, lines ${g.first}-${g.last}]` : ''}`),
-    ...warns.map((g) => `${g.count}x lines ${g.first}-${g.last}: ${g.text}`),
-  ].join('\n');
-}
-
 /** Warns when the answer can't be trusted to cover everything that was detected. */
 function checkCompleteness(answer: string) {
   if (!current) return;
@@ -102,7 +92,8 @@ async function runTriage(where: 'device' | 'cloud', excerpt: string) {
     out.innerHTML = renderAnswer(text);
     sourceLabel($('triageSource'), source);
     checkCompleteness(text);
-    summaryEl.value = `DIAGNOSIS:\n${text.trim()}\n\nKEY LOG LINES:\n${keyLines(current!.groups)}`;
+    // Reuse exactly the evidence the user approved, so redactions carry forward.
+    summaryEl.value = `DIAGNOSIS:\n${text.trim()}\n\nAPPROVED LOG EVIDENCE:\n${excerpt.trim()}`;
     $('deepOut').innerHTML = '';
     $('deepSource').textContent = '';
     $('deepCard').hidden = false;
